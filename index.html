@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Genially Shop — English resources for primary teachers</title>
+  <style>
+    /* ====== БАЗОВЫЕ СТИЛИ ====== */
+    :root{
+      --card:#ffffffee;
+      --accent:#ff5678;
+      --muted:#6b7280;
+      --glass: rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box}
+
+    /* Мерцающий фон */
+    body{
+      font-family:Inter, system-ui, -apple-system, "Helvetica Neue", Arial;
+      margin:0;
+      color:#0b1320;
+      background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fbc2eb, #a18cd1);
+      background-size: 400% 400%;
+      animation: shimmerBg 15s ease infinite;
+    }
+
+    @keyframes shimmerBg {
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+
+    .container{max-width:1100px;margin:36px auto;padding:0 20px}
+    header h1{font-size:22px;font-weight:800;margin:0;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.3)}
+    header p{margin:0;color:#fff;opacity:.9}
+
+    /* ====== СЕТКА КАРТОЧЕК ====== */
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+      gap:18px;
+      align-items:start;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:14px;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      transition:.3s;
+      cursor:pointer;
+      border:1px solid #ffffff55;
+      box-shadow:0 8px 20px rgba(0,0,0,0.05);
+    }
+    .card:hover{
+      transform:translateY(-6px);
+      box-shadow:0 14px 30px rgba(0,0,0,0.15);
+      border-color:#ff5678;
+    }
+
+    .card .media{height:150px;background:#e6eef3;display:flex;align-items:center;justify-content:center}
+    .card img{width:100%;height:100%;object-fit:cover;display:block}
+    .card .body{padding:14px;flex:1;display:flex;flex-direction:column}
+    .title{font-weight:600;margin:0 0 6px}
+    .desc{flex:1;margin:0 0 12px;color:var(--muted);font-size:14px}
+    .price-row{display:flex;align-items:center;justify-content:space-between}
+    .price{font-weight:700}
+    .btn{background:var(--accent);color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;transition:.25s}
+    .btn:hover{background:#ff2a5c}
+    .btn.secondary{background:transparent;border:1px solid #e3e8ef;color:var(--accent)}
+
+    .modal-backdrop{position:fixed;inset:0;background:rgba(8,10,20,0.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+    .modal{width:100%;max-width:900px;background:var(--card);border-radius:12px;overflow:hidden;display:flex;gap:0;box-shadow:0 20px 60px rgba(8,10,20,0.35)}
+    .modal .left{flex:1;min-width:320px;background:#fafcff;padding:18px;display:flex;flex-direction:column}
+    .modal .right{width:360px;padding:18px;display:flex;flex-direction:column;gap:8px}
+
+    .carousel{position:relative;flex:1;display:flex;align-items:center;justify-content:center}
+    .carousel img{max-width:100%;max-height:54vh;border-radius:8px}
+    .carousel .nav{position:absolute;top:50%;transform:translateY(-50%);background:var(--glass);border-radius:8px;padding:6px;cursor:pointer}
+    .carousel .nav.left{left:8px}
+    .carousel .nav.right{right:8px}
+
+    .product-title{font-size:18px;margin:0}
+    .product-desc{color:var(--muted);font-size:14px}
+    .product-price{font-weight:800;font-size:18px;margin-top:8px}
+
+    @media (max-width:880px){.modal{flex-direction:column}.modal .right{width:100%}}
+
+    .center{text-align:center}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Genially Shop — English resources for primary teachers</h1>
+       
+      </div>
+      <div class="center">
+        <small>Games - Quizes - Quests</small>
+      </div>
+    </header>
+
+    <div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input id="search" placeholder="Search by title..." style="padding:8px;border-radius:8px;border:1px solid #e6edf4;min-width:220px" />
+      <button class="btn secondary" id="reset">Reset</button>
+    </div>
+
+    <main class="grid" id="cards"></main>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="left">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h2 id="modalTitle" style="margin:0">Product title</h2>
+          <button id="closeModal" aria-label="Close">✕</button>
+        </div>
+        <div class="carousel" id="carousel">
+          <button class="nav left" id="prevBtn" aria-label="Previous">◀</button>
+          <img id="carouselImage" src="" alt="Product image" />
+          <button class="nav right" id="nextBtn" aria-label="Next">▶</button>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap" id="thumbs"></div>
+      </div>
+      <aside class="right">
+        <p class="product-desc" id="modalShortDesc">Short description</p>
+        <p class="product-price" id="modalPrice">$0</p>
+        <a id="buyNow" class="btn" href="#" target="_blank">Buy now</a>
+        <div style="margin-top:8px;font-size:13px;color:var(--muted)">
+          <p style="margin:0">Разрешено использовать только в личных целях. Передача ссылки третьим лицам запрещена.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { id:'p1', title:'SpongeBob Numbers', shortDescription:'Интерактивная игра на изучение, повторение, закрепление тем "Количественные и порядковые числительные".', price:'500 руб.', images:['https://i.postimg.cc/0646Z1P7/1.png'], productLink:'https://payform.ru/8o9WdAA/'},
+      { id:'p2', title:"Grammar Race: To Be", shortDescription:'Мини-квиз на тему: употребление глагола to be (am,is, are).', price:'250 р', images:['https://i.postimg.cc/sMwGQZLH/2.png'], productLink:'https://payform.ru/hl9WebA/'},
+      { id:'p3', title:'Angry Birds: WAS or WERE', shortDescription:'Грамматический квест со знаменитыми птичками, поможет изучить и закрепить тему "Глагол to be в Past Simple".', price:'500 руб.', images:['https://i.postimg.cc/21mnBYSr/7.jpg'], productLink:'https://payform.ru/m99Wee3/'}
+    ];
+
+    const cardsRoot = document.getElementById('cards');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalShortDesc = document.getElementById('modalShortDesc');
+    const modalPrice = document.getElementById('modalPrice');
+    const carouselImage = document.getElementById('carouselImage');
+    const thumbs = document.getElementById('thumbs');
+    const buyNow = document.getElementById('buyNow');
+
+    let currentProduct = null;
+    let currentImageIndex = 0;
+
+    function renderCards(list){
+      cardsRoot.innerHTML = '';
+      list.forEach((p, idx)=>{
+        const el = document.createElement('article');
+        el.className = 'card';
+        el.innerHTML = `<div class="media"><img src="${p.images[0]}" alt="${p.title}"></div><div class="body"><h3 class="title">${p.title}</h3><p class="desc">${p.shortDescription}</p><div class="price-row"><div class="price">${p.price}</div><div style="display:flex;gap:8px"><button class="btn" data-index="${idx}" onclick="openModal(${idx})">Buy</button></div></div></div>`;
+        cardsRoot.appendChild(el);
+      });
+    }
+
+    window.openModal = function(index){
+      currentProduct = products[index];
+      currentImageIndex = 0;
+      modalTitle.textContent = currentProduct.title;
+      modalShortDesc.textContent = currentProduct.shortDescription;
+      modalPrice.textContent = currentProduct.price;
+      buyNow.href = currentProduct.productLink;
+      carouselImage.src = currentProduct.images[currentImageIndex];
+      carouselImage.alt = currentProduct.title+' — image '+(currentImageIndex+1);
+      renderThumbs(currentProduct.images);
+	    // --- Скрыть стрелки, если только одна картинка ---
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  if(currentProduct.images.length <= 1){
+    prevBtn.style.display = "none";
+    nextBtn.style.display = "none";
+  } else {
+    prevBtn.style.display = "block";
+    nextBtn.style.display = "block";
+  }
+
+      modalBackdrop.style.display='flex';
+      modalBackdrop.setAttribute('aria-hidden','false');
+    }
+
+    function renderThumbs(images){
+      thumbs.innerHTML='';
+      images.forEach((src,i)=>{
+        const t=document.createElement('img');
+        t.src=src;t.alt='Thumb '+(i+1);t.style.width='64px';t.style.height='48px';t.style.objectFit='cover';t.style.borderRadius='6px';t.style.cursor='pointer';
+        t.onclick=()=>{currentImageIndex=i;updateCarousel()};
+        thumbs.appendChild(t);
+      });
+    }
+
+    function updateCarousel(){
+      carouselImage.src=currentProduct.images[currentImageIndex];
+      carouselImage.alt=currentProduct.title+' — image '+(currentImageIndex+1);
+    }
+
+    document.getElementById('prevBtn').addEventListener('click',()=>{if(!currentProduct)return;currentImageIndex=(currentImageIndex-1+currentProduct.images.length)%currentProduct.images.length;updateCarousel();});
+    document.getElementById('nextBtn').addEventListener('click',()=>{if(!currentProduct)return;currentImageIndex=(currentImageIndex+1)%currentProduct.images.length;updateCarousel();});
+
+    document.getElementById('closeModal').addEventListener('click',()=>{modalBackdrop.style.display='none';modalBackdrop.setAttribute('aria-hidden','true');currentProduct=null;});
+    modalBackdrop.addEventListener('click',(e)=>{if(e.target===modalBackdrop){modalBackdrop.style.display='none';modalBackdrop.setAttribute('aria-hidden','true');currentProduct=null;}});
+
+    document.getElementById('search').addEventListener('input',(e)=>{
+      const q=e.target.value.trim().toLowerCase();
+      renderCards(products.filter(p=>p.title.toLowerCase().includes(q)));
+    });
+    document.getElementById('reset').addEventListener('click',()=>{document.getElementById('search').value='';renderCards(products);});
+
+    renderCards(products);
+  </script>
+</body>
+</html>
